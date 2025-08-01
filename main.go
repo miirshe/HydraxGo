@@ -16,15 +16,18 @@ import (
 const (
 	version = "1.0.0"
 	banner  = `
- ██████╗██████╗ ███████╗██████╗     ██████╗ ██████╗ ██╗   ██╗████████╗███████╗
-██╔════╝██╔══██╗██╔════╝██╔══██╗    ██╔══██╗██╔══██╗██║   ██║╚══██╔══╝██╔════╝
-██║     ██████╔╝█████╗  ██║  ██║    ██████╔╝██████╔╝██║   ██║   ██║   █████╗  
-██║     ██╔══██╗██╔══╝  ██║  ██║    ██╔══██╗██╔══██╗██║   ██║   ██║   ██╔══╝  
-╚██████╗██║  ██║███████╗██████╔╝    ██████╔╝██║  ██║╚██████╔╝   ██║   ███████╗
- ╚═════╝╚═╝  ╚═╝╚══════╝╚═════╝     ╚═════╝ ╚═╝  ╚═╝ ╚═════╝    ╚═╝   ╚══════╝
-                                                                               
-                    Credential Brute-Forcer Framework v%s
-                    For authorized security testing only
+██╗  ██╗██╗   ██╗██████╗ ██████╗  █████╗ ██╗  ██╗ ██████╗  ██████╗ 
+██║  ██║╚██╗ ██╔╝██╔══██╗██╔══██╗██╔══██╗╚██╗██╔╝██╔════╝ ██╔═══██╗
+███████║ ╚████╔╝ ██║  ██║██████╔╝███████║ ╚███╔╝ ██║  ███╗██║   ██║
+██╔══██║  ╚██╔╝  ██║  ██║██╔══██╗██╔══██║ ██╔██╗ ██║   ██║██║   ██║
+██║  ██║   ██║   ██████╔╝██║  ██║██║  ██║██╔╝ ██╗╚██████╔╝╚██████╔╝
+╚═╝  ╚═╝   ╚═╝   ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝  ╚═════╝ 
+                                                                    
+                    \033[1;36mHydraxGo v%s - Advanced Credential Brute-Forcer\033[0m
+                    \033[1;32mFor authorized security testing only\033[0m
+
+    \033[1;35m👨‍💻 Developed by: Abdikafi Isse Isak - miirsheBIO\033[0m
+    \033[1;33m🚀 Software Engineer | AI, Web & Cybersecurity Enthusiast\033[0m
 `
 )
 
@@ -62,7 +65,9 @@ func main() {
 
 	// Show version
 	if *showVersion {
-		fmt.Printf("Credential Brute-Forcer Framework v%s\n", version)
+		fmt.Printf("\033[1;36mHydraxGo v%s\033[0m\n", version)
+		fmt.Printf("\033[1;35m👨‍💻 Developed by: Abdikafi Isse Isak - miirsheBIO\033[0m\n")
+		fmt.Printf("\033[1;33m🚀 Software Engineer | AI, Web & Cybersecurity Enthusiast\033[0m\n")
 		os.Exit(0)
 	}
 
@@ -147,57 +152,57 @@ func main() {
 func showUsage() {
 	fmt.Printf(banner, version)
 	fmt.Println()
-	fmt.Println("USAGE:")
-	fmt.Println("  credential-brute-forcer [OPTIONS]")
+	fmt.Println("\033[1;34mUSAGE:\033[0m")
+	fmt.Println("  hydraxgo [OPTIONS]")
 	fmt.Println()
-	fmt.Println("CONFIGURATION FILE MODE:")
-	fmt.Println("  -config string        Configuration file path")
-	fmt.Println("  -create-config        Create example configuration and wordlist files")
+	fmt.Println("\033[1;33mCONFIGURATION FILE MODE:\033[0m")
+	fmt.Println("  \033[1;32m-config\033[0m string        Configuration file path")
+	fmt.Println("  \033[1;32m-create-config\033[0m        Create example configuration and wordlist files")
 	fmt.Println()
-	fmt.Println("HYDRA-STYLE COMMAND LINE MODE:")
-	fmt.Println("  -t string            Target host (IP or hostname)")
-	fmt.Println("  -s string            Target port")
-	fmt.Println("  -m string            Protocol module (ssh, ftp, http_basic)")
-	fmt.Println("  -L string            Username list file")
-	fmt.Println("  -P string            Password list file")
-	fmt.Println("  -l string            Single username")
-	fmt.Println("  -p string            Single password")
+	fmt.Println("\033[1;33mHYDRA-STYLE COMMAND LINE MODE:\033[0m")
+	fmt.Println("  \033[1;32m-t\033[0m string            Target host (IP or hostname)")
+	fmt.Println("  \033[1;32m-s\033[0m string            Target port")
+	fmt.Println("  \033[1;32m-m\033[0m string            Protocol module (ssh, ftp, http_basic)")
+	fmt.Println("  \033[1;32m-L\033[0m string            Username list file")
+	fmt.Println("  \033[1;32m-P\033[0m string            Password list file")
+	fmt.Println("  \033[1;32m-l\033[0m string            Single username")
+	fmt.Println("  \033[1;32m-p\033[0m string            Single password")
 	fmt.Println()
-	fmt.Println("ENGINE OPTIONS:")
-	fmt.Println("  -T int               Number of concurrent workers (default: 10)")
-	fmt.Println("  -w string            Timeout for each attempt (default: 30s)")
-	fmt.Println("  -R int               Number of retries (default: 3)")
-	fmt.Println("  -v                   Verbose output")
-	fmt.Println("  -vv                  Very verbose output (debug)")
-	fmt.Println("  -o string            Output file for successful logins (default: results.txt)")
+	fmt.Println("\033[1;33mENGINE OPTIONS:\033[0m")
+	fmt.Println("  \033[1;32m-T\033[0m int               Number of concurrent workers (default: 10)")
+	fmt.Println("  \033[1;32m-w\033[0m string            Timeout for each attempt (default: 30s)")
+	fmt.Println("  \033[1;32m-R\033[0m int               Number of retries (default: 3)")
+	fmt.Println("  \033[1;32m-v\033[0m                   Verbose output")
+	fmt.Println("  \033[1;32m-vv\033[0m                  Very verbose output (debug)")
+	fmt.Println("  \033[1;32m-o\033[0m string            Output file for successful logins (default: results.txt)")
 	fmt.Println()
-	fmt.Println("GENERAL OPTIONS:")
-	fmt.Println("  -help                Show this help message")
-	fmt.Println("  -version             Show version information")
+	fmt.Println("\033[1;33mGENERAL OPTIONS:\033[0m")
+	fmt.Println("  \033[1;32m-help\033[0m                Show this help message")
+	fmt.Println("  \033[1;32m-version\033[0m             Show version information")
 	fmt.Println()
-	fmt.Println("EXAMPLES:")
-	fmt.Println("  # Create example configuration files")
-	fmt.Println("  ./credential-brute-forcer -create-config")
+	fmt.Println("\033[1;36mEXAMPLES:\033[0m")
+	fmt.Println("  \033[1;90m# Create example configuration files\033[0m")
+	fmt.Println("  \033[1;37m./hydraxgo -create-config\033[0m")
 	fmt.Println()
-	fmt.Println("  # Run with configuration file")
-	fmt.Println("  ./credential-brute-forcer -config my-config.yaml")
+	fmt.Println("  \033[1;90m# Run with configuration file\033[0m")
+	fmt.Println("  \033[1;37m./hydraxgo -config my-config.yaml\033[0m")
 	fmt.Println()
-	fmt.Println("  # SSH brute-force with wordlists")
-	fmt.Println("  ./credential-brute-forcer -t 192.168.1.100 -s 22 -m ssh -L users.txt -P passwords.txt")
+	fmt.Println("  \033[1;90m# SSH brute-force with wordlists\033[0m")
+	fmt.Println("  \033[1;37m./hydraxgo -t 192.168.1.100 -s 22 -m ssh -L users.txt -P passwords.txt\033[0m")
 	fmt.Println()
-	fmt.Println("  # FTP brute-force with single credentials")
-	fmt.Println("  ./credential-brute-forcer -t 192.168.1.100 -s 21 -m ftp -l admin -p password")
+	fmt.Println("  \033[1;90m# FTP brute-force with single credentials\033[0m")
+	fmt.Println("  \033[1;37m./hydraxgo -t 192.168.1.100 -s 21 -m ftp -l admin -p password\033[0m")
 	fmt.Println()
-	fmt.Println("  # HTTP Basic Auth with custom settings")
-	fmt.Println("  ./credential-brute-forcer -t http://192.168.1.100/admin -m http_basic -L users.txt -P pass.txt -T 5 -v")
+	fmt.Println("  \033[1;90m# HTTP Basic Auth with custom settings\033[0m")
+	fmt.Println("  \033[1;37m./hydraxgo -t http://192.168.1.100/admin -m http_basic -L users.txt -P pass.txt -T 5 -v\033[0m")
 	fmt.Println()
-	fmt.Println("SUPPORTED PROTOCOLS:")
-	fmt.Println("  - ssh         SSH (Secure Shell)")
-	fmt.Println("  - ftp         FTP (File Transfer Protocol)")
-	fmt.Println("  - http_basic  HTTP Basic Authentication")
+	fmt.Println("\033[1;35mSUPPORTED PROTOCOLS:\033[0m")
+	fmt.Println("  \033[1;32m- ssh\033[0m         SSH (Secure Shell)")
+	fmt.Println("  \033[1;32m- ftp\033[0m         FTP (File Transfer Protocol)")
+	fmt.Println("  \033[1;32m- http_basic\033[0m  HTTP Basic Authentication")
 	fmt.Println()
-	fmt.Println("For more information and examples, visit:")
-	fmt.Println("https://github.com/credential-brute-forcer")
+	fmt.Println("\033[1;34mDeveloped with ❤️  by miirsheBIO\033[0m")
+	fmt.Println("\033[1;36mFor more information: https://github.com/miirsheBIO/HydraxGo\033[0m")
 }
 
 // createExampleConfig creates example configuration and wordlist files

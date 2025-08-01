@@ -90,6 +90,67 @@ func NewEngine(configFile string) (*Engine, error) {
 	return engine, nil
 }
 
+// NewEngineWithConfig creates a new engine instance with a provided configuration
+func NewEngineWithConfig(config *Config) (*Engine, error) {
+	// Validate configuration
+	if err := config.Validate(); err != nil {
+		return nil, fmt.Errorf("invalid configuration: %w", err)
+	}
+
+	// Initialize logger
+	logger, err := utils.NewLogger(config.Logging.Level, config.Logging.ResultFile)
+	if err != nil {
+		return nil, fmt.Errorf("failed to initialize logger: %w", err)
+	}
+
+	// Initialize wordlist manager
+	wordlistManager := utils.NewWordlistManager(
+		config.Credentials.UsernameFile,
+		config.Credentials.PasswordFile,
+	)
+
+	// Validate credential files
+	if err := wordlistManager.ValidateFiles(); err != nil {
+		logger.Close()
+		return nil, fmt.Errorf("credential file validation failed: %w", err)
+	}
+
+	// Load credentials
+	if err := wordlistManager.LoadCredentials(); err != nil {
+		logger.Close()
+		return nil, fmt.Errorf("failed to load credentials: %w", err)
+	}
+
+	// Initialize protocol registry
+	protocolRegistry := NewProtocolRegistry()
+
+	// Load built-in protocols
+	if err := protocolRegistry.LoadBuiltinProtocols(config.Engine.Timeout); err != nil {
+		logger.Close()
+		return nil, fmt.Errorf("failed to load protocols: %w", err)
+	}
+
+	engine := &Engine{
+		config:           config,
+		protocolRegistry: protocolRegistry,
+		logger:           logger,
+		wordlistManager:  wordlistManager,
+		stopChan:         make(chan struct{}),
+	}
+
+	// Log initialization success
+	logger.Info("Engine initialized successfully")
+	logger.Info("Loaded %d protocols: %v",
+		len(protocolRegistry.GetProtocolNames()),
+		protocolRegistry.GetProtocolNames())
+
+	stats := wordlistManager.GetStats()
+	logger.Info("Loaded %d usernames and %d passwords (%d total combinations)",
+		stats.UsernameCount, stats.PasswordCount, stats.TotalCombinations)
+
+	return engine, nil
+}
+
 // Start begins the brute-force operation
 func (e *Engine) Start() error {
 	e.mutex.Lock()

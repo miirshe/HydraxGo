@@ -6,7 +6,9 @@ import (
 	"log"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
+	"time"
 
 	"github.com/credential-brute-forcer/core"
 )
@@ -29,10 +31,32 @@ const (
 func main() {
 	// Parse command-line arguments
 	var (
-		configFile   = flag.String("config", "config.yaml", "Configuration file path")
+		// Configuration file options
+		configFile   = flag.String("config", "", "Configuration file path")
 		showHelp     = flag.Bool("help", false, "Show help message")
 		showVersion  = flag.Bool("version", false, "Show version information")
 		createConfig = flag.Bool("create-config", false, "Create example configuration file")
+
+		// Hydra-style credential options
+		userFile   = flag.String("L", "", "Username list file")
+		passFile   = flag.String("P", "", "Password list file")
+		singleUser = flag.String("l", "", "Single username")
+		singlePass = flag.String("p", "", "Single password")
+
+		// Target and protocol options
+		target   = flag.String("t", "", "Target host (IP or hostname)")
+		port     = flag.String("s", "", "Target port")
+		protocol = flag.String("m", "", "Protocol module (ssh, ftp, http_basic)")
+
+		// Engine options
+		workers     = flag.Int("T", 10, "Number of concurrent workers")
+		timeout     = flag.String("w", "30s", "Timeout for each attempt")
+		retryCount  = flag.Int("R", 3, "Number of retries")
+		verbose     = flag.Bool("v", false, "Verbose output")
+		veryVerbose = flag.Bool("vv", false, "Very verbose output (debug)")
+
+		// Output options
+		outputFile = flag.String("o", "results.txt", "Output file for successful logins")
 	)
 	flag.Parse()
 
@@ -65,13 +89,22 @@ func main() {
 	fmt.Printf(banner, version)
 	fmt.Println()
 
-	// Check if configuration file exists
-	if _, err := os.Stat(*configFile); os.IsNotExist(err) {
-		log.Fatalf("Configuration file '%s' not found. Use -create-config to create example files.", *configFile)
+	// Initialize engine based on input method
+	var engine *core.Engine
+	var err error
+
+	if *configFile != "" {
+		// Use configuration file
+		if _, err := os.Stat(*configFile); os.IsNotExist(err) {
+			log.Fatalf("Configuration file '%s' not found. Use -create-config to create example files.", *configFile)
+		}
+		engine, err = core.NewEngine(*configFile)
+	} else {
+		// Use command-line arguments (Hydra-style)
+		engine, err = createEngineFromArgs(*target, *port, *protocol, *userFile, *passFile,
+			*singleUser, *singlePass, *workers, *timeout, *retryCount, *outputFile, *verbose, *veryVerbose)
 	}
 
-	// Initialize engine
-	engine, err := core.NewEngine(*configFile)
 	if err != nil {
 		log.Fatalf("Failed to initialize engine: %v", err)
 	}
@@ -117,30 +150,51 @@ func showUsage() {
 	fmt.Println("USAGE:")
 	fmt.Println("  credential-brute-forcer [OPTIONS]")
 	fmt.Println()
-	fmt.Println("OPTIONS:")
-	fmt.Println("  -config string")
-	fmt.Println("        Configuration file path (default: config.yaml)")
-	fmt.Println("  -create-config")
-	fmt.Println("        Create example configuration and wordlist files")
-	fmt.Println("  -help")
-	fmt.Println("        Show this help message")
-	fmt.Println("  -version")
-	fmt.Println("        Show version information")
+	fmt.Println("CONFIGURATION FILE MODE:")
+	fmt.Println("  -config string        Configuration file path")
+	fmt.Println("  -create-config        Create example configuration and wordlist files")
+	fmt.Println()
+	fmt.Println("HYDRA-STYLE COMMAND LINE MODE:")
+	fmt.Println("  -t string            Target host (IP or hostname)")
+	fmt.Println("  -s string            Target port")
+	fmt.Println("  -m string            Protocol module (ssh, ftp, http_basic)")
+	fmt.Println("  -L string            Username list file")
+	fmt.Println("  -P string            Password list file")
+	fmt.Println("  -l string            Single username")
+	fmt.Println("  -p string            Single password")
+	fmt.Println()
+	fmt.Println("ENGINE OPTIONS:")
+	fmt.Println("  -T int               Number of concurrent workers (default: 10)")
+	fmt.Println("  -w string            Timeout for each attempt (default: 30s)")
+	fmt.Println("  -R int               Number of retries (default: 3)")
+	fmt.Println("  -v                   Verbose output")
+	fmt.Println("  -vv                  Very verbose output (debug)")
+	fmt.Println("  -o string            Output file for successful logins (default: results.txt)")
+	fmt.Println()
+	fmt.Println("GENERAL OPTIONS:")
+	fmt.Println("  -help                Show this help message")
+	fmt.Println("  -version             Show version information")
 	fmt.Println()
 	fmt.Println("EXAMPLES:")
 	fmt.Println("  # Create example configuration files")
 	fmt.Println("  ./credential-brute-forcer -create-config")
 	fmt.Println()
-	fmt.Println("  # Run with default configuration")
-	fmt.Println("  ./credential-brute-forcer")
-	fmt.Println()
-	fmt.Println("  # Run with custom configuration file")
+	fmt.Println("  # Run with configuration file")
 	fmt.Println("  ./credential-brute-forcer -config my-config.yaml")
 	fmt.Println()
+	fmt.Println("  # SSH brute-force with wordlists")
+	fmt.Println("  ./credential-brute-forcer -t 192.168.1.100 -s 22 -m ssh -L users.txt -P passwords.txt")
+	fmt.Println()
+	fmt.Println("  # FTP brute-force with single credentials")
+	fmt.Println("  ./credential-brute-forcer -t 192.168.1.100 -s 21 -m ftp -l admin -p password")
+	fmt.Println()
+	fmt.Println("  # HTTP Basic Auth with custom settings")
+	fmt.Println("  ./credential-brute-forcer -t http://192.168.1.100/admin -m http_basic -L users.txt -P pass.txt -T 5 -v")
+	fmt.Println()
 	fmt.Println("SUPPORTED PROTOCOLS:")
-	fmt.Println("  - SSH (Secure Shell)")
-	fmt.Println("  - FTP (File Transfer Protocol)")
-	fmt.Println("  - HTTP Basic Authentication")
+	fmt.Println("  - ssh         SSH (Secure Shell)")
+	fmt.Println("  - ftp         FTP (File Transfer Protocol)")
+	fmt.Println("  - http_basic  HTTP Basic Authentication")
 	fmt.Println()
 	fmt.Println("For more information and examples, visit:")
 	fmt.Println("https://github.com/credential-brute-forcer")
@@ -229,4 +283,154 @@ private
 	}
 
 	return nil
+}
+
+// createEngineFromArgs creates an engine from command-line arguments (Hydra-style)
+func createEngineFromArgs(target, port, protocol, userFile, passFile, singleUser, singlePass string,
+	workers int, timeout string, retryCount int, outputFile string, verbose, veryVerbose bool) (*core.Engine, error) {
+
+	// Validate required arguments
+	if target == "" {
+		return nil, fmt.Errorf("target (-t) is required")
+	}
+	if protocol == "" {
+		return nil, fmt.Errorf("protocol (-m) is required")
+	}
+
+	// Validate credential options
+	hasUserFile := userFile != ""
+	hasPassFile := passFile != ""
+	hasSingleUser := singleUser != ""
+	hasSinglePass := singlePass != ""
+
+	if !hasUserFile && !hasSingleUser {
+		return nil, fmt.Errorf("either username file (-L) or single username (-l) is required")
+	}
+	if !hasPassFile && !hasSinglePass {
+		return nil, fmt.Errorf("either password file (-P) or single password (-p) is required")
+	}
+
+	// Create temporary credential files if using single credentials
+	var tempUserFile, tempPassFile string
+	var tempFiles []string
+
+	if hasSingleUser {
+		tempUserFile = ".temp_users.txt"
+		if err := os.WriteFile(tempUserFile, []byte(singleUser+"\n"), 0644); err != nil {
+			return nil, fmt.Errorf("failed to create temporary user file: %w", err)
+		}
+		tempFiles = append(tempFiles, tempUserFile)
+		userFile = tempUserFile
+	}
+
+	if hasSinglePass {
+		tempPassFile = ".temp_passwords.txt"
+		if err := os.WriteFile(tempPassFile, []byte(singlePass+"\n"), 0644); err != nil {
+			// Clean up any created temp files
+			for _, f := range tempFiles {
+				os.Remove(f)
+			}
+			return nil, fmt.Errorf("failed to create temporary password file: %w", err)
+		}
+		tempFiles = append(tempFiles, tempPassFile)
+		passFile = tempPassFile
+	}
+
+	// Parse timeout
+	timeoutDuration, err := time.ParseDuration(timeout)
+	if err != nil {
+		// Clean up temp files
+		for _, f := range tempFiles {
+			os.Remove(f)
+		}
+		return nil, fmt.Errorf("invalid timeout format: %w", err)
+	}
+
+	// Determine log level
+	logLevel := "info"
+	if veryVerbose {
+		logLevel = "debug"
+	} else if verbose {
+		logLevel = "info"
+	}
+
+	// Build target string based on protocol
+	var fullTarget string
+	switch protocol {
+	case "ssh", "ftp":
+		if port == "" {
+			if protocol == "ssh" {
+				port = "22"
+			} else {
+				port = "21"
+			}
+		}
+		fullTarget = target + ":" + port
+	case "http_basic":
+		// For HTTP, target should be the full URL
+		if !strings.HasPrefix(target, "http://") && !strings.HasPrefix(target, "https://") {
+			if port == "" {
+				port = "80"
+			}
+			fullTarget = "http://" + target + ":" + port
+		} else {
+			fullTarget = target
+		}
+	default:
+		// Clean up temp files
+		for _, f := range tempFiles {
+			os.Remove(f)
+		}
+		return nil, fmt.Errorf("unsupported protocol: %s (supported: ssh, ftp, http_basic)", protocol)
+	}
+
+	// Create dynamic configuration
+	config := &core.Config{}
+
+	// Set targets based on protocol
+	switch protocol {
+	case "ssh":
+		config.Targets.SSH = []string{fullTarget}
+	case "ftp":
+		config.Targets.FTP = []string{fullTarget}
+	case "http_basic":
+		config.Targets.HTTP = []string{fullTarget}
+	}
+
+	// Set credentials
+	config.Credentials.UsernameFile = userFile
+	config.Credentials.PasswordFile = passFile
+
+	// Set engine settings
+	config.Engine.Workers = workers
+	config.Engine.Timeout = timeoutDuration
+	config.Engine.RetryCount = retryCount
+	config.Engine.RetryDelay = 1 * time.Second
+
+	// Set logging
+	config.Logging.Level = logLevel
+	config.Logging.ResultFile = outputFile
+
+	// Create engine with dynamic configuration
+	engine, err := core.NewEngineWithConfig(config)
+	if err != nil {
+		// Clean up temp files
+		for _, f := range tempFiles {
+			os.Remove(f)
+		}
+		return nil, err
+	}
+
+	// Schedule cleanup of temp files when engine closes
+	if len(tempFiles) > 0 {
+		go func() {
+			// Wait a bit then clean up temp files
+			time.Sleep(1 * time.Second)
+			for _, f := range tempFiles {
+				os.Remove(f)
+			}
+		}()
+	}
+
+	return engine, nil
 }

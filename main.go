@@ -10,7 +10,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/credential-brute-forcer/core"
+	"github.com/hydraxgo/core"
 )
 
 const (

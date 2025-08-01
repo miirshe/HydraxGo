@@ -6,8 +6,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/credential-brute-forcer/types"
-	"github.com/credential-brute-forcer/utils"
+	"github.com/hydraxgo/types"
+	"github.com/hydraxgo/utils"
 )
 
 // WorkerPool manages a pool of workers for concurrent task processing

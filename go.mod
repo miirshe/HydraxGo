@@ -1,4 +1,4 @@
-module github.com/credential-brute-forcer
+module github.com/hydraxgo
 
 go 1.21
 

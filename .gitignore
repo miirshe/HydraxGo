@@ -1,0 +1,12 @@
+# Ignore Kiro specification files
+.kiro/
+.kiro/**
+
+# Ignore VSCode workspace settings
+.vscode/
+.vscode/**
+
+# (Optional) Ignore other sensitive files
+*.log
+results.txt
+config.yaml

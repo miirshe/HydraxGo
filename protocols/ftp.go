@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/credential-brute-forcer/types"
+	"github.com/hydraxgo/types"
 )
 
 // FTP implements the Protocol interface for FTP authentication

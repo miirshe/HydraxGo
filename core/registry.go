@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/credential-brute-forcer/protocols"
-	"github.com/credential-brute-forcer/types"
+	"github.com/hydraxgo/protocols"
+	"github.com/hydraxgo/types"
 )
 
 // ProtocolRegistry manages the registration and discovery of protocol implementations

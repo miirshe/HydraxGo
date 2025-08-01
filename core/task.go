@@ -1,6 +1,6 @@
 package core
 
-import "github.com/credential-brute-forcer/types"
+import "github.com/hydraxgo/types"
 
 // Re-export types for backward compatibility
 type Protocol = types.Protocol

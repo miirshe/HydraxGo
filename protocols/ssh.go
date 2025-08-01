@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/credential-brute-forcer/types"
+	"github.com/hydraxgo/types"
 	"golang.org/x/crypto/ssh"
 )
 

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/credential-brute-forcer/types"
+	"github.com/hydraxgo/types"
 )
 
 // HTTPBasic implements the Protocol interface for HTTP Basic Authentication

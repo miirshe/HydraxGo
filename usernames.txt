@@ -1,0 +1,17 @@
+# Common usernames for brute-force testing
+admin
+administrator
+root
+user
+guest
+test
+demo
+ftp
+www
+web
+mail
+email
+service
+operator
+manager
+support
